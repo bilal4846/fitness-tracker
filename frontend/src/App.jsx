@@ -24,6 +24,8 @@ import UserDetails from "./admin/UserDetails.jsx";
 import About from "./pages/About.jsx";
 import Contact from "./pages/Contact.jsx";
 import CalorieCalculator from "./pages/CalorieCalculator.jsx";
+import Feedback from "./admin/AdminFeedback.jsx";
+import EditUser from "./admin/EditUser.jsx";
 
 // import Nutrition from "./pages/Nutrition.jsx";
 
@@ -88,6 +90,8 @@ return(
    <Route path="/admin" element={<AdminProtectedRoute><Dashboard /></AdminProtectedRoute>} />
         <Route path="/admin/users" element={<AdminProtectedRoute><AdminUsers /></AdminProtectedRoute>} />
        <Route path="/admin/user-details" element={<AdminProtectedRoute><UserDetails /></AdminProtectedRoute>} />
+       <Route path="/admin/feedback" element={<AdminProtectedRoute><Feedback /></AdminProtectedRoute>} />
+     
 
        
   {/* <Route path="/register" element={<Register />} />

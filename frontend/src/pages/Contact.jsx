@@ -37,19 +37,92 @@ function Contact() {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState('');
 
+    // Validation state
+    const [errors, setErrors] = useState({
+        name: '',
+        email: '',
+        feedback: '',
+        suggestion: '',
+    });
+
+    // Simple email regex (reasonable for client-side)
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    const validateField = (name, value) => {
+        const trimmed = String(value || '').trim();
+
+        switch (name) {
+            case 'name':
+                if (!trimmed) return 'Name is required';
+                if (trimmed.length < 2) return 'Name must be at least 2 characters';
+                if (trimmed.length > 60) return 'Name is too long';
+                return '';
+            case 'email':
+                if (!trimmed) return 'Email is required';
+                if (!emailRegex.test(trimmed)) return 'Enter a valid email address';
+                return '';
+            case 'feedback':
+                if (!trimmed) return 'Feedback is required';
+                if (trimmed.length < 10) return 'Feedback must be at least 10 characters';
+                if (trimmed.length > 1000) return 'Feedback is too long';
+                return '';
+            case 'suggestion':
+                // optional but if provided apply limit
+                if (!trimmed) return '';
+                if (trimmed.length < 5) return 'Suggestion (if provided) should be at least 5 characters';
+                if (trimmed.length > 1000) return 'Suggestion is too long';
+                return '';
+            default:
+                return '';
+        }
+    };
+
+    const validateAll = () => {
+        const newErrors = {
+            name: validateField('name', formData.name),
+            email: validateField('email', formData.email),
+            feedback: validateField('feedback', formData.feedback),
+            suggestion: validateField('suggestion', formData.suggestion),
+        };
+        setErrors(newErrors);
+
+        // valid if all values are empty strings
+        return Object.values(newErrors).every((err) => !err);
+    };
+
     const handleChange = (e) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        // live-validate this field
+        setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setLoading(true);
         setMessage('');
+        // final trim on submit
+        const trimmedData = {
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            feedback: formData.feedback.trim(),
+            suggestion: formData.suggestion.trim(),
+        };
+        setFormData(trimmedData);
+
+        // validate before sending
+        const isValid = validateAll();
+        if (!isValid) {
+            setMessage('Please fix the errors in the form before submitting.');
+            return;
+        }
+
+        setLoading(true);
 
         try {
-            const res = await axios.post('http://localhost:3000/api/feedback', formData);
-            setMessage(res.data.message);
+            const res = await axios.post('http://localhost:3000/api/feedback', trimmedData);
+            setMessage(res.data.message || 'Feedback submitted successfully');
             setFormData({ name: '', email: '', feedback: '', suggestion: '' });
+            setErrors({ name: '', email: '', feedback: '', suggestion: '' });
         } catch (error) {
             setMessage(error.response?.data?.message || 'Error: Server connection failed');
         } finally {
@@ -220,9 +293,13 @@ function Contact() {
                                             Share Your Feedback
                                         </h2>
                                         {message && (
-                                            <p className="text-center text-success fw-bold">{message}</p>
+                                            <p
+                                                className={`text-center fw-bold ${Object.values(errors).some(Boolean) ? 'text-danger' : 'text-success'}`}
+                                            >
+                                                {message}
+                                            </p>
                                         )}
-                                        <Form onSubmit={handleSubmit}>
+                                        <Form onSubmit={handleSubmit} noValidate>
                                             <Form.Group className="mb-3">
                                                 <Form.Label>Full Name</Form.Label>
                                                 <Form.Control
@@ -230,9 +307,13 @@ function Contact() {
                                                     name="name"
                                                     value={formData.name}
                                                     onChange={handleChange}
-                                                    required
+                                                    isInvalid={!!errors.name}
+                                                    placeholder="Enter your full name"
                                                     style={{ fontFamily: '"Poppins", sans-serif' }}
                                                 />
+                                                <Form.Control.Feedback type="invalid">
+                                                    {errors.name}
+                                                </Form.Control.Feedback>
                                             </Form.Group>
                                             <Form.Group className="mb-3">
                                                 <Form.Label>Email</Form.Label>
@@ -241,9 +322,13 @@ function Contact() {
                                                     name="email"
                                                     value={formData.email}
                                                     onChange={handleChange}
-                                                    required
+                                                    isInvalid={!!errors.email}
+                                                    placeholder="you@example.com"
                                                     style={{ fontFamily: '"Poppins", sans-serif' }}
                                                 />
+                                                <Form.Control.Feedback type="invalid">
+                                                    {errors.email}
+                                                </Form.Control.Feedback>
                                             </Form.Group>
                                             <Form.Group className="mb-3">
                                                 <Form.Label>Feedback</Form.Label>
@@ -253,9 +338,13 @@ function Contact() {
                                                     name="feedback"
                                                     value={formData.feedback}
                                                     onChange={handleChange}
-                                                    required
+                                                    isInvalid={!!errors.feedback}
+                                                    placeholder="Tell us about your experience (min 10 characters)"
                                                     style={{ fontFamily: '"Poppins", sans-serif' }}
                                                 />
+                                                <Form.Control.Feedback type="invalid">
+                                                    {errors.feedback}
+                                                </Form.Control.Feedback>
                                             </Form.Group>
                                             <Form.Group className="mb-3">
                                                 <Form.Label>Suggestions (New Features)</Form.Label>
@@ -265,8 +354,13 @@ function Contact() {
                                                     name="suggestion"
                                                     value={formData.suggestion}
                                                     onChange={handleChange}
+                                                    isInvalid={!!errors.suggestion}
+                                                    placeholder="Optional — share any feature ideas"
                                                     style={{ fontFamily: '"Poppins", sans-serif' }}
                                                 />
+                                                <Form.Control.Feedback type="invalid">
+                                                    {errors.suggestion}
+                                                </Form.Control.Feedback>
                                             </Form.Group>
                                             <div className="text-center">
                                                 <Button

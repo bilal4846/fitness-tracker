@@ -4,17 +4,20 @@ import { motion } from 'framer-motion';
 import {
   Box, Button, Avatar, Typography,
   Table, TableBody, TableCell, TableHead, TableRow,
-  CircularProgress
+  CircularProgress, IconButton
 } from '@mui/material';
 import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import RestaurantIcon from '@mui/icons-material/Restaurant';
 import UpdateIcon from '@mui/icons-material/Update';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutIcon from '@mui/icons-material/Logout';
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import Particles from 'react-particles';
 import { loadSlim } from 'tsparticles-slim';
 import axios from 'axios';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 // Helper function to format date in PKT (UTC+5)
 const formatDatePKT = (date) => {
@@ -252,6 +255,80 @@ function DashboardPage() {
         };
   }, [progressData, userData]);
 
+  const handleDownloadProgress = () => {
+    const doc = new jsPDF();
+    doc.text('User Progress Data', 10, 10);
+    const tableColumns = ['Date', 'Weight (kg)', 'Body Fat (%)', 'Chest (cm)', 'Arms (cm)', 'Hips (cm)', 'Legs (cm)'];
+    const tableRows = progressData.map(item => [
+      item.date,
+      item.weight,
+      item.bodyFat,
+      item.chest,
+      item.arms,
+      item.hips,
+      item.legs
+    ]);
+    autoTable(doc, {
+      head: [tableColumns],
+      body: tableRows,
+      startY: 20
+    });
+    doc.save('progress.pdf');
+  };
+
+  const handleDownloadNutrition = () => {
+    const doc = new jsPDF();
+    doc.text('Nutrition Data', 10, 10);
+    let yPos = 20;
+    Object.keys(nutritionData.entries).sort((a, b) => new Date(b) - new Date(a)).forEach(date => {
+      doc.text(`Date: ${date}`, 10, yPos);
+      yPos += 10;
+      const tableColumns = ['Meal Type', 'Items', 'Calories (kcal)', 'Protein (g)', 'Carbs (g)', 'Fat (g)'];
+      const tableRows = nutritionData.entries[date].meals.map(meal => [
+        meal.mealType,
+        meal.items,
+        meal.calories,
+        meal.protein,
+        meal.carbs,
+        meal.fat
+      ]);
+      autoTable(doc, {
+        head: [tableColumns],
+        body: tableRows,
+        startY: yPos
+      });
+      yPos = doc.lastAutoTable.finalY + 10;
+      doc.text(`Daily Total: ${nutritionData.entries[date].totalCalories} kcal, ${nutritionData.entries[date].totalProtein} g Protein, ${nutritionData.entries[date].totalCarbs} g Carbs, ${nutritionData.entries[date].totalFat} g Fat`, 10, yPos);
+      yPos += 20;
+    });
+    doc.save('nutrition.pdf');
+  };
+
+  const handleDownloadWorkouts = () => {
+    const doc = new jsPDF();
+    doc.text('Workouts Data', 10, 10);
+    let yPos = 20;
+    Object.keys(workoutData).sort((a, b) => new Date(b) - new Date(a)).forEach(date => {
+      doc.text(`Date: ${date}`, 10, yPos);
+      yPos += 10;
+      const tableColumns = ['Name', 'Category', 'Sets', 'Reps', 'Weight (kg)'];
+      const tableRows = workoutData[date].map(w => [
+        w.name,
+        w.category,
+        w.sets,
+        w.reps,
+        w.weight
+      ]);
+      autoTable(doc, {
+        head: [tableColumns],
+        body: tableRows,
+        startY: yPos
+      });
+      yPos = doc.lastAutoTable.finalY + 20;
+    });
+    doc.save('workouts.pdf');
+  };
+
   return (
     <ThemeProvider theme={theme}>
       <Box sx={{ position: 'relative', minHeight: '100vh', overflowX: 'hidden', background: 'linear-gradient(to bottom, #E3F2FD, #FFFFFF)', p: { xs: 1, sm: 2 }, pt: { xs: 8, sm: 9 } }}>
@@ -316,15 +393,20 @@ function DashboardPage() {
                   </Button>
                 </Box>
                 <Box sx={{ textAlign: { xs: 'center', sm: 'right' } }}>
-                  <Typography
-                    variant="h2"
-                    fontWeight={600}
-                    color="#0288D1"
-                    gutterBottom
-                    sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' }, mb: { xs: 2, sm: 1 } }}
-                  >
-                    Progress
-                  </Typography>
+                  <Box display="flex" alignItems="center" justifyContent={{ xs: 'center', sm: 'flex-end' }} sx={{ gap: 1 }}>
+                    <Typography
+                      variant="h2"
+                      fontWeight={600}
+                      color="#0288D1"
+                      gutterBottom
+                      sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' }, mb: { xs: 2, sm: 1 } }}
+                    >
+                      Progress
+                    </Typography>
+                    <IconButton onClick={handleDownloadProgress} sx={{ color: '#0288D1' }}>
+                      <ArrowDownwardIcon />
+                    </IconButton>
+                  </Box>
                   <Box
                     sx={{
                       display: 'flex',
@@ -413,16 +495,21 @@ function DashboardPage() {
             </Box>
             <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: 2, px: { xs: 1, sm: 2 } }}>
               <Box sx={{ flex: { sm: '0 1 65%' }, border: '1px solid #B3E5FC', borderRadius: 3, background: 'rgba(255,255,255,0.9)', p: { xs: 2, sm: 3 }, width: '100%' }}>
-                <Box display="flex" alignItems="center" mb={2}>
-                  <RestaurantIcon sx={{ color: '#0288D1', mr: 1, fontSize: { xs: 28, sm: 32 } }} />
-                  <Typography
-                    variant="h2"
-                    color="#0288D1"
-                    fontWeight={600}
-                    sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' } }}
-                  >
-                    Nutrition
-                  </Typography>
+                <Box display="flex" alignItems="center" mb={2} justifyContent="space-between">
+                  <Box display="flex" alignItems="center">
+                    <RestaurantIcon sx={{ color: '#0288D1', mr: 1, fontSize: { xs: 28, sm: 32 } }} />
+                    <Typography
+                      variant="h2"
+                      color="#0288D1"
+                      fontWeight={600}
+                      sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' } }}
+                    >
+                      Nutrition
+                    </Typography>
+                  </Box>
+                  <IconButton onClick={handleDownloadNutrition} sx={{ color: '#0288D1' }}>
+                    <ArrowDownwardIcon />
+                  </IconButton>
                 </Box>
                 <Box sx={{ maxHeight: 300, overflowX: 'auto', overflowY: 'auto', mb: 2 }}>
                   {Object.keys(nutritionData.entries).sort((a, b) => new Date(b) - new Date(a)).map((date, idx) => (
@@ -480,16 +567,21 @@ function DashboardPage() {
                 </Button>
               </Box>
               <Box sx={{ flex: { sm: '0 1 35%' }, border: '1px solid #B3E5FC', borderRadius: 3, background: 'rgba(255,255,255,0.9)', p: { xs: 2, sm: 3 }, width: '100%' }}>
-                <Box display="flex" alignItems="center" mb={2}>
-                  <FitnessCenterIcon sx={{ color: '#0288D1', mr: 1, fontSize: { xs: 28, sm: 32 } }} />
-                  <Typography
-                    variant="h2"
-                    color="#0288D1"
-                    fontWeight={600}
-                    sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' } }}
-                  >
-                    Workouts
-                  </Typography>
+                <Box display="flex" alignItems="center" mb={2} justifyContent="space-between">
+                  <Box display="flex" alignItems="center">
+                    <FitnessCenterIcon sx={{ color: '#0288D1', mr: 1, fontSize: { xs: 28, sm: 32 } }} />
+                    <Typography
+                      variant="h2"
+                      color="#0288D1"
+                      fontWeight={600}
+                      sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem', md: '1.8rem' } }}
+                    >
+                      Workouts
+                    </Typography>
+                  </Box>
+                  <IconButton onClick={handleDownloadWorkouts} sx={{ color: '#0288D1' }}>
+                    <ArrowDownwardIcon />
+                  </IconButton>
                 </Box>
                 <Box sx={{ maxHeight: 300, overflowY: 'auto', mb: 2 }}>
                   {Object.keys(workoutData).sort((a, b) => new Date(b) - new Date(a)).map((date, idx) => (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Container, Row, Col, Tabs, Tab, Form, Button, Alert } from 'react-bootstrap';
+import { Helmet } from 'react-helmet';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import axios from 'axios';
 
@@ -9,7 +10,9 @@ function CalorieCalculator() {
   const [formData, setFormData] = useState({
     gender: 'male',
     age: '',
-    height: '',
+    heightFeet: '', // Added for US Units
+    heightInches: '', // Added for US Units
+    height: '', // Used for Metric Units
     weight: '',
     activityLevel: 'sedentary',
   });
@@ -44,8 +47,14 @@ function CalorieCalculator() {
     setResults(null);
 
     try {
+      // For US Units, combine feet and inches into total inches
+      const height = unitSystem === 'imperial'
+        ? (parseFloat(formData.heightFeet || 0) * 12 + parseFloat(formData.heightInches || 0)).toString()
+        : formData.height;
+
       const response = await axios.post('http://localhost:3000/api/calorie-calculator', {
         ...formData,
+        height, // Send combined height for US Units or metric height
         unitSystem,
       });
       setResults(response.data.results);
@@ -53,7 +62,7 @@ function CalorieCalculator() {
         window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong. Please try again.');
+      setError(err.response?.data?.error || 'Something went wrong with Fitness Tracker Calorie Calculator. Please try again.');
     }
   };
 
@@ -61,6 +70,8 @@ function CalorieCalculator() {
     setFormData({
       gender: 'male',
       age: '',
+      heightFeet: '',
+      heightInches: '',
       height: '',
       weight: '',
       activityLevel: 'sedentary',
@@ -92,6 +103,44 @@ function CalorieCalculator() {
         fontFamily: '"Poppins", sans-serif',
       }}
     >
+      <Helmet>
+        <title>Free Calorie Calculator - Fitness Tracker for Weight Loss</title>
+        <meta
+          name="description"
+          content="Use Fitness Tracker's free calorie calculator to calculate daily calorie needs for weight loss, maintenance, or gain. Easy, accurate, and based on Mifflin-St Jeor."
+        />
+        <meta
+          name="keywords"
+          content="free calorie calculator, calorie tracker app, weight loss calculator, Fitness Tracker calorie calculator, daily calorie needs"
+        />
+        <meta name="robots" content="index, follow" />
+        <meta property="og:title" content="Fitness Tracker Free Calorie Calculator" />
+        <meta
+          property="og:description"
+          content="Calculate your daily calorie needs with Fitness Tracker's free calorie calculator. Perfect for weight loss, maintenance, or gain."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://your-fitness-tracker.com/calorie-calculator" />
+        <meta property="og:image" content="/calorie-calculator-preview.jpg" />
+        <script type="application/ld+json">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              "name": "Fitness Tracker Calorie Calculator",
+              "applicationCategory": "HealthApplication",
+              "featureList": ["Calorie Calculation", "Weight Loss Planning", "Activity Level Assessment"],
+              "description": "Fitness Tracker's free calorie calculator helps you determine daily calorie needs for weight loss, maintenance, or gain using the Mifflin-St Jeor formula.",
+              "operatingSystem": "Web",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+              }
+            }
+          `}
+        </script>
+      </Helmet>
       <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
         rel="stylesheet"
@@ -106,13 +155,13 @@ function CalorieCalculator() {
             className="text-center fw-bold mb-3"
             style={{ color: '#0288D1', fontSize: '1.8rem' }}
           >
-            Calorie Calculator
+            Fitness Tracker Free Calorie Calculator
           </h1>
           <p
             className="text-center text-muted mb-4"
             style={{ fontSize: '0.9rem', color: '#424242' }}
           >
-            Calculate your daily calorie needs based on your profile.
+            Calculate your daily calorie needs for weight loss, maintenance, or gain with Fitness Tracker.
           </p>
 
           <Row>
@@ -177,17 +226,44 @@ function CalorieCalculator() {
                     <Col xs={12}>
                       <Form.Group>
                         <Form.Label style={{ fontSize: '0.9rem', color: '#424242' }}>
-                          Height ({unitSystem === 'metric' ? 'cm' : 'in'})
+                          Height ({unitSystem === 'metric' ? 'cm' : 'ft & in'})
                         </Form.Label>
-                        <Form.Control
-                          type="number"
-                          name="height"
-                          value={formData.height}
-                          onChange={handleInputChange}
-                          placeholder={unitSystem === 'metric' ? '100-250' : '39-98'}
-                          style={{ fontSize: '0.85rem', padding: '0.4rem', margin: isSmallScreen ? '0 auto' : '0' }}
-                          required
-                        />
+                        {unitSystem === 'metric' ? (
+                          <Form.Control
+                            type="number"
+                            name="height"
+                            value={formData.height}
+                            onChange={handleInputChange}
+                            placeholder="100-250"
+                            style={{ fontSize: '0.85rem', padding: '0.4rem', margin: isSmallScreen ? '0 auto' : '0' }}
+                            required
+                          />
+                        ) : (
+                          <Row className="g-2">
+                            <Col xs={6}>
+                              <Form.Control
+                                type="number"
+                                name="heightFeet"
+                                value={formData.heightFeet}
+                                onChange={handleInputChange}
+                                placeholder="Feet (e.g., 5)"
+                                style={{ fontSize: '0.85rem', padding: '0.4rem', margin: isSmallScreen ? '0 auto' : '0' }}
+                                required
+                              />
+                            </Col>
+                            <Col xs={6}>
+                              <Form.Control
+                                type="number"
+                                name="heightInches"
+                                value={formData.heightInches}
+                                onChange={handleInputChange}
+                                placeholder="Inches (e.g., 6)"
+                                style={{ fontSize: '0.85rem', padding: '0.4rem', margin: isSmallScreen ? '0 auto' : '0' }}
+                                required
+                              />
+                            </Col>
+                          </Row>
+                        )}
                       </Form.Group>
                     </Col>
                     <Col xs={12}>
@@ -259,7 +335,7 @@ function CalorieCalculator() {
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
-                        Calculate
+                        Calculate Calories
                       </Button>
                       <Button
                         variant="outline-primary"
@@ -274,7 +350,7 @@ function CalorieCalculator() {
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
-                        Clear
+                        Clear Form
                       </Button>
                     </Col>
                   </Row>
@@ -292,13 +368,13 @@ function CalorieCalculator() {
                     className="fw-bold mb-3"
                     style={{ color: '#0288D1', fontSize: '1.5rem' }}
                   >
-                    Your Calorie Needs
+                    Your Daily Calorie Needs
                   </h2>
                   <p
                     className="text-muted mb-3"
                     style={{ fontSize: '0.85rem', color: '#424242' }}
                   >
-                    Based on the Mifflin-St Jeor formula. Consult a professional before making dietary changes.
+                    Fitness Tracker uses the Mifflin-St Jeor formula to calculate your calorie needs. Consult a professional before changing your diet.
                   </p>
                   <div className="d-flex flex-column gap-2">
                     {Object.entries(results).map(([key, result]) => (
@@ -383,13 +459,13 @@ function CalorieCalculator() {
                     className="fw-bold mb-3 text-center"
                     style={{ color: '#0288D1', fontSize: '1.5rem' }}
                   >
-                    Your Calorie Needs
+                    Your Daily Calorie Needs
                   </h2>
                   <p
                     className="text-muted mb-3 text-center"
                     style={{ fontSize: '0.85rem', color: '#424242' }}
                   >
-                    Based on the Mifflin-St Jeor formula. Consult a professional before making dietary changes.
+                    Fitness Tracker uses the Mifflin-St Jeor formula to calculate your calorie needs. Consult a professional before changing your diet.
                   </p>
                   <div className="d-flex flex-column gap-2">
                     {Object.entries(results).map(([key, result]) => (

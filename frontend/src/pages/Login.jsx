@@ -6,6 +6,7 @@ import Particles from 'react-particles';
 import { loadSlim } from 'tsparticles-slim';
 import { Container } from 'react-bootstrap';
 import { FaEnvelope, FaLock } from 'react-icons/fa';
+import { Helmet } from 'react-helmet'; // Added Helmet for SEO
 import 'bootstrap/dist/css/bootstrap.min.css';
 import BackButton from '../components/BackButton';
 
@@ -75,13 +76,13 @@ const Login = () => {
           localStorage.setItem('token', response.data.token);
           window.dispatchEvent(new Event('authChange')); // Navbar update
           console.log('Saved Token:', localStorage.getItem('token'));
-          alert('Login successful');
+          alert('Login successful with Fitness Tracker!');
           navigate('/dashboard');
         } else {
-          alert(response.data.message || 'Login failed');
+          alert(response.data.message || 'Login failed in Fitness Tracker');
         }
       } catch (error) {
-        const errorMessage = error.response?.data?.message || 'Something went wrong!';
+        const errorMessage = error.response?.data?.message || 'Something went wrong with Fitness Tracker login!';
         alert(errorMessage);
         console.error('Login error:', error);
       }
@@ -103,7 +104,45 @@ const Login = () => {
         overflow: 'hidden',
       }}
     >
-       <BackButton />
+      <Helmet>
+        <title>Fitness Tracker Login - Free Fitness App Access</title>
+        <meta
+          name="description"
+          content="Log in to Fitness Tracker's free fitness app to access your workout, nutrition, and progress tracking. Sign in now!"
+        />
+        <meta
+          name="keywords"
+          content="fitness tracker login, free fitness app login, access fitness account, Fitness Tracker sign in, workout tracker login"
+        />
+        <meta name="robots" content="index, follow" />
+        <meta property="og:title" content="Fitness Tracker Login - Access Your Account" />
+        <meta
+          property="og:description"
+          content="Sign in to Fitness Tracker to access your free fitness app and track workouts, nutrition, and progress effortlessly."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://your-fitness-tracker.com/login" /> {/* Replace with your actual URL */}
+        <meta property="og:image" content="/login-preview.jpg" /> {/* Add your image path */}
+        <script type="application/ld+json">
+          {`
+            {
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              "name": "Fitness Tracker Login",
+              "applicationCategory": "HealthApplication",
+              "featureList": ["User Login", "Account Access", "Fitness Tracking"],
+              "description": "Log in to Fitness Tracker's free fitness app to access your account and track workouts, nutrition, and fitness progress.",
+              "operatingSystem": "Web",
+              "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+              }
+            }
+          `}
+        </script>
+      </Helmet>
+      <BackButton />
       <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
         rel="stylesheet"
@@ -132,7 +171,7 @@ const Login = () => {
           className="text-center mb-4"
           style={{ fontFamily: '"Poppins", sans-serif', color: '#0288D1', fontSize: '1.8rem', fontWeight: '600' }}
         >
-          Welcome Back
+          Welcome Back to Fitness Tracker
         </h2>
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
@@ -209,7 +248,7 @@ const Login = () => {
             className="text-center mt-3"
             style={{ fontSize: '1rem', color: '#424242' }}
           >
-            Don't have an account?{' '}
+            Don't have a Fitness Tracker account?{' '}
             <Link to="/register" style={{ color: '#0288D1', textDecoration: 'none' }}>
               Register
             </Link>

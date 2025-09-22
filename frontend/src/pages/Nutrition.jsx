@@ -11,6 +11,7 @@ import { loadSlim } from 'tsparticles-slim';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { Helmet } from 'react-helmet'; // Added Helmet for SEO
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 // Validation schema with short error messages
@@ -127,17 +128,17 @@ function NutritionPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('Nutrition saved:', response.data);
-      alert('Nutrition logged successfully!');
+      alert('Nutrition logged successfully with Fitness Tracker!');
       navigate('/dashboard');
     } catch (error) {
       console.error('Error saving nutrition:', error);
-      alert('Error saving nutrition. Please try again.');
+      alert('Error saving nutrition in Fitness Tracker. Please try again.');
     }
   };
 
   const handleAddItem = () => {
     if (fields.length >= 3) {
-      alert('Max 3 food items allowed to keep form compact.');
+      alert('Max 3 food items allowed in Fitness Tracker to keep form compact.');
       return;
     }
     append({ name: '', quantity: 1, unit: 'serving', calories: 0, protein: 0, carbs: 0, fat: 0 });
@@ -157,6 +158,44 @@ function NutritionPage() {
           boxSizing: 'border-box',
         }}
       >
+        <Helmet>
+          <title>Nutrition Tracker - Free Meal Logger | Fitness Tracker</title>
+          <meta
+            name="description"
+            content="Log your meals with Fitness Tracker's free nutrition tracker. Track calories, protein, carbs, and fats to achieve your dietary goals."
+          />
+          <meta
+            name="keywords"
+            content="nutrition tracker app, free meal tracker, calorie logging app, Fitness Tracker nutrition, meal logger, diet tracking tool"
+          />
+          <meta name="robots" content="index, follow" />
+          <meta property="og:title" content="Fitness Tracker Nutrition Logger" />
+          <meta
+            property="og:description"
+            content="Use Fitness Tracker's free nutrition tracker to log meals, track calories, protein, carbs, and fats, and monitor your dietary progress."
+          />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="https://your-fitness-tracker.com/nutrition" /> {/* Replace with your actual URL */}
+          <meta property="og:image" content="/nutrition-tracker-preview.jpg" /> {/* Add your image path */}
+          <script type="application/ld+json">
+            {`
+              {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "Fitness Tracker Nutrition Logger",
+                "applicationCategory": "HealthApplication",
+                "featureList": ["Meal Logging", "Calorie Tracking", "Macronutrient Tracking", "Diet Monitoring"],
+                "description": "Fitness Tracker's free nutrition tracker allows you to log meals, track calories, protein, carbs, and fats to support your dietary goals.",
+                "operatingSystem": "Web",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+                }
+              }
+            `}
+          </script>
+        </Helmet>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <Particles
           id="tsparticles"
@@ -198,7 +237,7 @@ function NutritionPage() {
                     align="center"
                     sx={{ color: '#0288D1', fontWeight: 600, fontSize: { xs: '1.5rem', sm: '2rem' } }}
                   >
-                    Log Your Nutrition
+                    Log Your Nutrition with Fitness Tracker
                   </Typography>
                   <Typography
                     variant="body1"
@@ -206,7 +245,7 @@ function NutritionPage() {
                     align="center"
                     sx={{ mb: 2, color: '#424242', fontSize: { xs: '0.9rem', sm: '1rem' } }}
                   >
-                    Enter your meal details to track nutrition.
+                    Track your meals, calories, and macronutrients with Fitness Tracker's free nutrition logger.
                   </Typography>
 
                   <form onSubmit={handleSubmit(onSubmit)}>
@@ -214,7 +253,7 @@ function NutritionPage() {
                       {/* Date and Meal Type */}
                       <Grid item xs={12} sm={6}>
                         <TextField
-                          label="Date"
+                          label="Meal Date"
                           type="date"
                           fullWidth
                           {...register('date')}
@@ -243,7 +282,7 @@ function NutritionPage() {
                       {/* Food Items */}
                       <Grid item xs={12}>
                         <Typography variant="subtitle1" sx={{ mt: 0.5, mb: 1, color: '#0288D1', fontSize: { xs: '0.9rem', sm: '1rem' } }}>
-                          Food Items
+                          Food Items for Nutrition Tracking
                         </Typography>
                         {fields.map((field, index) => (
                           <Grid
@@ -264,7 +303,7 @@ function NutritionPage() {
                             </Grid>
                             <Grid item xs={6} sm={1.2}>
                               <TextField
-                                label="Qty"
+                                label="Quantity"
                                 type="number"
                                 fullWidth
                                 {...register(`items.${index}.quantity`)}
@@ -286,7 +325,7 @@ function NutritionPage() {
                             </Grid>
                             <Grid item xs={6} sm={1.2}>
                               <TextField
-                                label="Cal"
+                                label="Calories (kcal)"
                                 type="number"
                                 fullWidth
                                 {...register(`items.${index}.calories`)}
@@ -306,7 +345,7 @@ function NutritionPage() {
                             </Grid>
                             <Grid item xs={4} sm={1.8} sx={{ mt: 1 }}>
                               <TextField
-                                label="Protein"
+                                label="Protein (g)"
                                 type="number"
                                 fullWidth
                                 {...register(`items.${index}.protein`)}
@@ -317,7 +356,7 @@ function NutritionPage() {
                             </Grid>
                             <Grid item xs={4} sm={1.8} sx={{ mt: 1 }}>
                               <TextField
-                                label="Carbs"
+                                label="Carbs (g)"
                                 type="number"
                                 fullWidth
                                 {...register(`items.${index}.carbs`)}
@@ -328,7 +367,7 @@ function NutritionPage() {
                             </Grid>
                             <Grid item xs={4} sm={1.8} sx={{ mt: 1 }}>
                               <TextField
-                                label="Fat"
+                                label="Fat (g)"
                                 type="number"
                                 fullWidth
                                 {...register(`items.${index}.fat`)}
@@ -354,7 +393,7 @@ function NutritionPage() {
                       {/* Notes */}
                       <Grid item xs={12}>
                         <TextField
-                          label="Notes"
+                          label="Nutrition Notes"
                           multiline
                           rows={3} // Match ProgressPage
                           fullWidth

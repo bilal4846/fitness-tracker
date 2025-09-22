@@ -20,12 +20,7 @@ export default function Sidebar() {
         {!collapsed ? <span>Fitness Tracker</span> : <span>FT</span>}
       </Navbar.Brand>
       <div className="d-flex align-items-center mb-3">
-        {!collapsed && (
-          <>
-            <span style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}>Team 1</span>
-            <Badge bg="secondary" className="ms-2" style={{ fontSize: 'clamp(0.8rem, 2vw, 0.9rem)' }}>Free</Badge>
-          </>
-        )}
+     
       </div>
       <Nav className="flex-column">
         <NavLink
@@ -50,6 +45,13 @@ export default function Sidebar() {
           style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}
         >
           User Details
+        </NavLink>
+        <NavLink
+          to="/admin/feedback"
+          className="nav-link mb-2"
+          style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}
+        >
+          Feedback
         </NavLink>
       </Nav>
       <div className="mt-auto text-center">

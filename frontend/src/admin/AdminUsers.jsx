@@ -59,6 +59,29 @@ export default function AdminUsers() {
     }
   };
 
+  const deleteUser = async (userId) => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        navigate('/login');
+        return;
+      }
+      const decoded = jwtDecode(token);
+      if (userId === decoded.id.toString()) {
+        alert('You cannot delete your own account');
+        return;
+      }
+      await axios.delete(`http://localhost:3000/api/auth/users/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setUsers(users.filter(user => user._id !== userId));
+      alert('User deleted successfully');
+    } catch (err) {
+      console.error('Delete user error:', err.response?.data || err);
+      alert(`Failed to delete user: ${err.response?.data?.message || 'Server error'}`);
+    }
+  };
+
   const filteredUsers = users.filter(user =>
     user.name.toLowerCase().includes(search.toLowerCase()) || user.email.toLowerCase().includes(search.toLowerCase())
   );
@@ -110,18 +133,10 @@ export default function AdminUsers() {
                       <td style={{ fontSize: 'clamp(0.85rem, 2.5vw, 0.95rem)' }}>{new Date(user.createdAt).toLocaleDateString()}</td>
                       <td>
                         <Button
-                          variant="primary"
-                          size="sm"
-                          className="me-2 w-100 w-md-auto"
-                          onClick={() => navigate(`/admin/users/${user._id}`)}
-                          style={{ fontSize: 'clamp(0.8rem, 2vw, 0.9rem)' }}
-                        >
-                          Edit
-                        </Button>
-                        <Button
                           variant="danger"
                           size="sm"
                           className="w-100 w-md-auto mt-2 mt-md-0"
+                          onClick={() => deleteUser(user._id)}
                           style={{ fontSize: 'clamp(0.8rem, 2vw, 0.9rem)' }}
                         >
                           Delete

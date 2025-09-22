@@ -9,6 +9,7 @@ import { loadSlim } from 'tsparticles-slim';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { Helmet } from 'react-helmet'; // Added Helmet for SEO
 import 'bootstrap/dist/css/bootstrap.min.css';
 
 // Validation schema with short error messages
@@ -101,11 +102,11 @@ function WorkoutPage() {
         { headers: { Authorization: `Bearer ${token}` } }
       );
       console.log('Workout saved:', response.data);
-      alert('Workout logged successfully!');
+      alert('Workout logged successfully with Fitness Tracker!');
       navigate('/dashboard');
     } catch (error) {
       console.error('Error saving workout:', error);
-      alert('Error saving workout. Please try again.');
+      alert('Error saving workout in Fitness Tracker. Please try again.');
     }
   };
 
@@ -123,6 +124,44 @@ function WorkoutPage() {
           boxSizing: 'border-box',
         }}
       >
+        <Helmet>
+          <title>Workout Tracker - Free Exercise Log | Fitness Tracker</title>
+          <meta
+            name="description"
+            content="Log your workouts with Fitness Tracker's free workout tracker. Track strength, cardio, and flexibility exercises to achieve your fitness goals."
+          />
+          <meta
+            name="keywords"
+            content="workout tracker app, free workout logger, exercise log app, Fitness Tracker workout, strength training tracker, cardio workout logger"
+          />
+          <meta name="robots" content="index, follow" />
+          <meta property="og:title" content="Fitness Tracker Workout Logger" />
+          <meta
+            property="og:description"
+            content="Use Fitness Tracker's free workout tracker to log strength, cardio, and flexibility exercises. Monitor your fitness progress easily."
+          />
+          <meta property="og:type" content="website" />
+          <meta property="og:url" content="https://your-fitness-tracker.com/workout" /> {/* Replace with your actual URL */}
+          <meta property="og:image" content="/workout-tracker-preview.jpg" /> {/* Add your image path */}
+          <script type="application/ld+json">
+            {`
+              {
+                "@context": "https://schema.org",
+                "@type": "SoftwareApplication",
+                "name": "Fitness Tracker Workout Logger",
+                "applicationCategory": "HealthApplication",
+                "featureList": ["Workout Logging", "Strength Training Tracker", "Cardio Exercise Logger", "Flexibility Tracking"],
+                "description": "Fitness Tracker's free workout tracker lets you log strength, cardio, and flexibility exercises to monitor your fitness progress.",
+                "operatingSystem": "Web",
+                "offers": {
+                  "@type": "Offer",
+                  "price": "0",
+                  "priceCurrency": "USD"
+                }
+              }
+            `}
+          </script>
+        </Helmet>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <Particles
           id="tsparticles"
@@ -164,7 +203,7 @@ function WorkoutPage() {
                     align="center"
                     sx={{ color: '#0288D1', fontWeight: 600 }}
                   >
-                    Log Your Workout
+                    Log Your Workout with Fitness Tracker
                   </Typography>
                   <Typography
                     variant="body1"
@@ -172,7 +211,7 @@ function WorkoutPage() {
                     align="center"
                     sx={{ mb: 2, color: '#424242' }}
                   >
-                    Enter your daily workout details to track your fitness activities.
+                    Track your strength, cardio, or flexibility exercises with Fitness Tracker's free workout logger.
                   </Typography>
 
                   <form onSubmit={handleSubmit(onSubmit)}>
@@ -180,7 +219,7 @@ function WorkoutPage() {
                       {/* Date */}
                       <Grid item xs={12}>
                         <TextField
-                          label="Date"
+                          label="Workout Date"
                           type="date"
                           fullWidth
                           {...register('date')}
@@ -204,7 +243,7 @@ function WorkoutPage() {
                       <Grid item xs={12} sm={6}>
                         <TextField
                           select
-                          label="Category"
+                          label="Workout Category"
                           fullWidth
                           {...register('category')}
                           error={!!errors.category}
@@ -253,7 +292,7 @@ function WorkoutPage() {
                       </Grid>
                       <Grid item xs={12} sm={6}>
                         <TextField
-                          label="Notes"
+                          label="Workout Notes"
                           multiline
                           rows={3}
                           fullWidth
@@ -280,7 +319,7 @@ function WorkoutPage() {
                         whileTap={{ scale: 0.95 }}
                         className="btn btn-primary"
                       >
-                        Submit Workout
+                        Submit Workout 
                       </Button>
                     </Box>
                   </form>

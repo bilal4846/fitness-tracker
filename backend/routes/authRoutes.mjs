@@ -1,6 +1,6 @@
 // authRoutes.mjs
 import express from 'express';
-import { registerUser, loginUser, getAllUsers, updateProfile, updateUserRole } from '../controllers/authController.mjs'; // Added updateUserRole import
+import { registerUser, loginUser, getAllUsers, updateProfile, updateUserRole, deleteUser } from '../controllers/authController.mjs';
 import { protect, restrictTo } from '../middleware/authMiddleware.mjs';
 
 const router = express.Router();
@@ -14,4 +14,8 @@ router.get('/profile', protect, (req, res) => { // Simplified, no inline try-cat
 router.put('/profile', protect, updateProfile);
 router.put('/users/:id/role', protect, restrictTo('admin'), updateUserRole); // Just the route, logic in controller
 
+
+// Admin routes for editing and deleting users
+
+router.delete('/users/:id', protect, restrictTo('admin'), deleteUser);
 export default router;
